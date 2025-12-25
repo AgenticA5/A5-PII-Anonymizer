@@ -10,7 +10,11 @@
     "build": "electron-builder",
     "build:mac": "electron-builder --mac",
     "build:win": "electron-builder --win",
-    "build:linux": "electron-builder --linux"
+    "prebuild:win": "node scripts/prepare-canvas-dirs.js",
+    "build:win:fix": "npm run prebuild:win && electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
@@ -18,37 +22,53 @@
   "dependencies": {
     "exceljs": "^4.3.0",
     "@xenova/transformers": "2.17.2",
-    "mammoth": "^1.5.2",
-    "docx": "^8.4.0",
-    "pdf-parse": "^1.1.1",
+    "mammoth": "^1.11.0",
+    "docx": "^9.5.1",
+    "pdf-parse": "^2.4.5",
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
-    "electron": "^34.2.0",
-    "electron-builder": "^23.6.0"
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "prettier": "^3.3.3"
   },
-  "build": {
-    "productName": "A5 PII Anonymizer",
-    "appId": "com.a5.piiAnonymizer",
-    "mac": {
-      "icon": "assets/icon",
-      "category": "public.app-category.utilities"
+  "overrides": {
+    "glob": "^10.3.10",
+    "rimraf": "^4.4.1"
     },
-    "win": {
-      "icon": "assets/icon"
-    },
-    "directories": {
-      "buildResources": "assets"
-    },
-    "files": [
-      "**/*",
-      {
-        "from": "assets",
-        "to": "assets",
-        "filter": [
-          "icon.png"
-        ]
+    "build": {
+      "appId": "com.a5.piiAnonymizer",
+      "productName": "A5 PII Anonymizer",
+      "asar": false,
+      "directories": {
+        "output": "dist"
+      },
+      "files": [
+        "**/*",
+        "!dist",
+        "!test",
+        "!scripts",
+        "!build-scripts",
+        "!.prettierignore",
+        "!.gitignore",
+        "!README.md",
+        "!LICENSE"
+      ],
+      "win": {
+        "target": ["nsis"],
+        "icon": "assets/icon"
+      },
+      "nsis": {
+        "oneClick": false,
+        "allowToChangeInstallationDirectory": true,
+        "createDesktopShortcut": true,
+        "createStartMenuShortcut": true
       }
-    ]
+  },
+  "prettier": {
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "es5",
+    "printWidth": 100
   }
 }
